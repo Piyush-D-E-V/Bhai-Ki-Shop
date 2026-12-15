@@ -17,7 +17,7 @@ const productSearchSchema = z.object({
     .optional()
     .default("")
     .describe(
-      "Search term to find products by name, description, or category (e.g., 'oak table', 'leather sofa', 'dining')",
+      "Search term to find clothing or accessories by name, description, or category (e.g., 'graphic tee', 'hoodie', 'keychain')",
     ),
 
   category: z
@@ -25,7 +25,7 @@ const productSearchSchema = z.object({
     .optional()
     .default("")
     .describe(
-      "Filter by category slug (e.g., 'sofas', 'tables', 'chairs', 'storage')",
+      "Filter by category slug (e.g., 't-shirts', 'hoodies', 'shoes', 'accessories')",
     ),
 
   material: z
@@ -39,18 +39,18 @@ const productSearchSchema = z.object({
     .number()
     .optional()
     .default(0)
-    .describe("Minimum price in GBP (e.g., 100)"),
+    .describe("Minimum price in USD (e.g., 20)"),
 
   maxPrice: z
     .number()
     .optional()
     .default(0)
-    .describe("Maximum price in GBP (e.g., 500). Use 0 for no maximum."),
+    .describe("Maximum price in USD (e.g., 100). Use 0 for no maximum."),
 });
 
 export const searchProductsTool = tool({
   description:
-    "Search for products in the furniture store. Can search by name, description, or category, and filter by material, color, and price range. Returns product details including stock availability and customer ratings.",
+    "Search for available in-stock clothing and accessories in the store. Can search by name, description, or category, and filter by material, color, and price range. Only returns available products in stock.",
 
   inputSchema: productSearchSchema,
 
@@ -80,15 +80,17 @@ export const searchProductsTool = tool({
         },
       });
 
-      const products = data as AI_SEARCH_PRODUCTS_QUERYResult;
+      const products = (data as AI_SEARCH_PRODUCTS_QUERYResult).filter(
+        (product) => (product.stock ?? 0) > 0,
+      );
 
-      console.log("[SearchProducts] Products found:", products.length);
+      console.log("[SearchProducts] Available products found:", products.length);
 
       if (products.length === 0) {
         return {
           found: false,
           message:
-            "No products found matching your criteria. Try different search terms or filters.",
+            "Error: Product not found. No available matching product exists in the store. Do not retry with empty or broader filters and do not show any products.",
           products: [],
           filters: {
             query,
@@ -135,7 +137,7 @@ export const searchProductsTool = tool({
 
       return {
         found: true,
-        message: `Found ${products.length} product${
+        message: `Found ${products.length} available product${
           products.length === 1 ? "" : "s"
         } matching your search.`,
         totalResults: products.length,
@@ -154,7 +156,7 @@ export const searchProductsTool = tool({
 
       return {
         found: false,
-        message: "An error occurred while searching for products.",
+        message: "Error: Product not found.",
         products: [],
         error: error instanceof Error ? error.message : "Unknown error",
         filters: {

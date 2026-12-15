@@ -90,6 +90,7 @@ export const OUT_OF_STOCK_PRODUCTS_QUERY = defineQuery(`*[
 
 export const AI_SEARCH_PRODUCTS_QUERY = defineQuery(`*[
   _type == "product"
+  && stock > 0
   && ($searchQuery == "" 
   || name match $searchQuery + "*" 
   || description match $searchQuery + "*" 

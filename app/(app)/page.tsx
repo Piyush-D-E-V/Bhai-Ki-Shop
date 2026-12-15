@@ -10,6 +10,7 @@ import { ProductSection } from "@/components/app/ProductSection";
 import { CategoryTiles } from "@/components/app/CategoryTiles";
 import { Hero } from "@/components/app/Hero";
 import { MarqueeBanner } from "@/components/app/MarqueeBanner";
+import { CurrencyToggle } from "@/components/app/CurrencyToggle";
 import { Any } from "next-sanity";
 export const dynamic = "force-dynamic";
 
@@ -85,12 +86,17 @@ export default async function HomePage({ searchParams }: PageProps) {
       
       <div className="border-b-2 border-border bg-card">
         <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
-          <h1 className="text-3xl font-black uppercase tracking-tight text-foreground">
-            Shop {categorySlug ? categorySlug : "All Gear"}
-          </h1>
-          <p className="mt-2 text-sm font-bold uppercase text-muted-foreground">
-            Premium streetwear and sneakers
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 className="text-3xl font-black uppercase tracking-tight text-foreground">
+                Shop {categorySlug ? categorySlug : "All Gear"}
+              </h1>
+              <p className="mt-2 text-sm font-bold uppercase text-muted-foreground">
+                Premium streetwear and sneakers
+              </p>
+            </div>
+            <CurrencyToggle />
+          </div>
         </div>
 
         <div className="mt-6 pb-2">
